@@ -35,8 +35,8 @@
       nixpkgs.hostPlatform = "aarch64-darwin";
 
       # Enable home-manager
-      users.users.alex = {
-        name = "alex";
+      users.users.alexrichey = {
+        name = "alexrichey";
         home = "/Users/alexrichey";
       };
     };
@@ -44,7 +44,7 @@
     homeConfiguration = { pkgs, ... }: {
       # Home Manager needs a bit of information about you and the
       # paths it should manage.
-      home.username = "alex";
+      home.username = "alexrichey";
       home.homeDirectory = "/Users/alexrichey";
 
       # This value determines the Home Manager release that your
@@ -85,20 +85,20 @@
   {
     # Build darwin flake using:
     # $ darwin-rebuild build --flake .alex
-    darwinConfigurations.alex = nix-darwin.lib.darwinSystem {
+    darwinConfigurations.alexrichey = nix-darwin.lib.darwinSystem {
       modules = [ 
         configuration 
         home-manager.darwinModules.home-manager
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.users.alex = homeConfiguration;
+          home-manager.users.alexrichey = homeConfiguration;
         }
       ];
     };
 
     # Expose home configuration for standalone use if needed
-    homeConfigurations.alex = home-manager.lib.homeManagerConfiguration {
+    homeConfigurations.alexrichey = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.aarch64-darwin;
       modules = [ homeConfiguration ];
     };

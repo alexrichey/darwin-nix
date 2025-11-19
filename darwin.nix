@@ -27,8 +27,8 @@
     # The platform the configuration will be used on.
     nixpkgs.hostPlatform = "aarch64-darwin";
 
-    users.users.alex = {
-        name = "alex";
+    users.users.alexrichey = {
+        name = "alexrichey";
         home = "/Users/alexrichey";
     };
 }
