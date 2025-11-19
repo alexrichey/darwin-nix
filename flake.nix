@@ -1,0 +1,106 @@
+{
+  description = "Example nix-darwin system flake";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager.url = "github:nix-community/home-manager";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager }:
+  let
+    configuration = { pkgs, ... }: {
+      # List packages installed in system profile. To search by name, run:
+      # $ nix-env -qaP | grep wget
+      environment.systemPackages =
+        [ pkgs.vim
+        ];
+
+      # Necessary for using flakes on this system.
+      nix.settings.experimental-features = "nix-command flakes";
+
+      # Enable alternative shell support in nix-darwin.
+      # programs.fish.enable = true;
+
+      # Set Git commit hash for darwin-version.
+      system.configurationRevision = self.rev or self.dirtyRev or null;
+
+      # Used for backwards compatibility, please read the changelog before changing.
+      # $ darwin-rebuild changelog
+      system.stateVersion = 6;
+
+      # The platform the configuration will be used on.
+      nixpkgs.hostPlatform = "aarch64-darwin";
+
+      # Enable home-manager
+      users.users.alex = {
+        name = "alex";
+        home = "/Users/alexrichey";
+      };
+    };
+
+    homeConfiguration = { pkgs, ... }: {
+      # Home Manager needs a bit of information about you and the
+      # paths it should manage.
+      home.username = "alex";
+      home.homeDirectory = "/Users/alexrichey";
+
+      # This value determines the Home Manager release that your
+      # configuration is compatible with. This helps avoid breakage
+      # when a new Home Manager release introduces backwards
+      # incompatible changes.
+      home.stateVersion = "24.05";
+
+      # Let Home Manager install and manage itself.
+      programs.home-manager.enable = true;
+
+      # Example home manager configurations
+      # You can add your personal packages and configurations here
+      home.packages = with pkgs; [
+        # Add packages you want installed in your user profile
+        git
+        curl
+        wget
+        tree
+        jq
+      ];
+
+      # Example program configurations
+      programs.git = {
+        enable = true;
+        userName = "Alex Richey";
+        userEmail = "arichey@planning.nyc.gov";
+      };
+
+      programs.zsh = {
+        enable = true;
+        enableCompletion = true;
+        enableAutosuggestions = true;
+        syntaxHighlighting.enable = true;
+      };
+    };
+  in
+  {
+    # Build darwin flake using:
+    # $ darwin-rebuild build --flake .alex
+    darwinConfigurations.alex = nix-darwin.lib.darwinSystem {
+      modules = [ 
+        configuration 
+        home-manager.darwinModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.users.alex = homeConfiguration;
+        }
+      ];
+    };
+
+    # Expose home configuration for standalone use if needed
+    homeConfigurations.alex = home-manager.lib.homeManagerConfiguration {
+      pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+      modules = [ homeConfiguration ];
+    };
+  };
+}
