@@ -60,31 +60,68 @@
       # You can add your personal packages and configurations here
       home.packages = with pkgs; [
         # Add packages you want installed in your user profile
-        git
         curl
-        wget
-        tree
+        direnv
+        git
         jq
+        minio-client
+        neovim
+        mypy
+        python313
+        ruff
+        tree
+        wget
+        # Note: QGIS not available for Apple Silicon via Nix
+        # Use MacPorts or manual installation instead
       ];
 
       # Example program configurations
       programs.git = {
         enable = true;
-        userName = "Alex Richey";
-        userEmail = "arichey@planning.nyc.gov";
+        settings.user.name = "Alex Richey";
+        settings.user.email = "arichey@planning.nyc.gov";
       };
 
       programs.zsh = {
         enable = true;
         enableCompletion = true;
-        enableAutosuggestions = true;
+        autosuggestion.enable = true;
         syntaxHighlighting.enable = true;
+        
+        shellAliases = {
+          # Common shortcuts
+          ll = "ls -la";
+          la = "ls -la";
+          l = "ls -l";
+          
+          # Directory navigation
+          ".." = "cd ..";
+          "..." = "cd ../..";
+          
+          # Neovim
+          vim = "nvim";
+          v = "nvim";
+          
+          # Docker shortcuts
+          devcont = "docker exec -it devcontainer bash";
+          
+         # vcontainerbashts
+          nixrebuild = "darwin-rebuild switch --flake ~/.config/nix#alex";
+          nixconf = "cd ~/.config/nix && nvim flake.nix";
+        };
+      };
+
+      # Enable direnv integration
+      programs.direnv = {
+        enable = true;
+        enableZshIntegration = true;
+        nix-direnv.enable = true;
       };
     };
   in
   {
     # Build darwin flake using:
-    # $ darwin-rebuild build --flake .alex
+    # $ darwin-rebuild build --flake .alexrichey
     darwinConfigurations.alexrichey = nix-darwin.lib.darwinSystem {
       modules = [ 
         configuration 
