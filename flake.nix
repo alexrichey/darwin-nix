@@ -60,15 +60,20 @@
       # You can add your personal packages and configurations here
       home.packages = with pkgs; [
         # Add packages you want installed in your user profile
+        azure-cli
         curl
         direnv
+	gdal
         git
         jq
         minio-client
         neovim
         mypy
         python313
+        ripgrep
         ruff
+        python313Packages.sqlfmt
+        python313Packages.virtualenv
         tree
         wget
         # Note: QGIS not available for Apple Silicon via Nix
