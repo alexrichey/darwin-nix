@@ -60,18 +60,20 @@
       # You can add your personal packages and configurations here
       home.packages = with pkgs; [
         # Add packages you want installed in your user profile
-        azure-cli
+        # azure-cli
         curl
         direnv
-	gdal
+      	gdal
         git
         jq
         minio-client
         neovim
         mypy
-        python313
         ripgrep
         ruff
+        python313
+        python313Packages.uv
+        python313Packages.pip
         python313Packages.sqlfmt
         python313Packages.virtualenv
         tree
@@ -92,6 +94,18 @@
         enableCompletion = true;
         autosuggestion.enable = true;
         syntaxHighlighting.enable = true;
+        
+        # Auto-navigate to data-engineering on new shells
+        initExtra = ''
+          # Auto-cd to data-engineering if it exists and we're in home directory
+          if [[ $PWD == $HOME ]] && [[ -d "$HOME/dev/data-engineering" ]]; then
+            cd "$HOME/dev/data-engineering"
+            # Activate .venv if it exists
+            if [[ -f ".mvenv/bin/activate" ]]; then
+              source .mvenv/bin/activate
+            fi
+          fi
+        '';
         
         shellAliases = {
           # Common shortcuts
