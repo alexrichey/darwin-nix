@@ -34,6 +34,22 @@
       # The platform the configuration will be used on.
       nixpkgs.hostPlatform = "aarch64-darwin";
 
+      # Set primary user for homebrew and other user-specific features
+      system.primaryUser = "alexrichey";
+
+      # Enable Homebrew management
+      homebrew = {
+        enable = true;
+        onActivation.cleanup = "uninstall"; # Remove formulae not listed here
+        brews = [
+          "azure-cli"
+        ];
+        # You can also add casks here if needed:
+        # casks = [
+        #   "some-app"
+        # ];
+      };
+
       # Enable home-manager
       users.users.alexrichey = {
         name = "alexrichey";
@@ -60,24 +76,30 @@
       # You can add your personal packages and configurations here
       home.packages = with pkgs; [
         # Add packages you want installed in your user profile
-        # azure-cli
+        # azure-cli # Install from pip. Otherwise this will cause you great pain.
         curl
         direnv
+        emacs
       	gdal
         git
+        graphviz
         jq
         minio-client
         neovim
-        mypy
         ripgrep
-        ruff
+        postgresql
+        tree
+        wget
+        # Python
+        mypy
         python313
         python313Packages.uv
         python313Packages.pip
+        python313Packages.pytest
         python313Packages.sqlfmt
         python313Packages.virtualenv
-        tree
-        wget
+        pyright
+        ruff
         # Note: QGIS not available for Apple Silicon via Nix
         # Use MacPorts or manual installation instead
       ];
@@ -97,6 +119,14 @@
         
         # Auto-navigate to data-engineering on new shells
         initExtra = ''
+          # Add Homebrew to PATH first
+          export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+          
+          # Then run brew shellenv to set up the full environment
+          if [[ -f "/opt/homebrew/bin/brew" ]]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+          fi
+          
           # Auto-cd to data-engineering if it exists and we're in home directory
           if [[ $PWD == $HOME ]] && [[ -d "$HOME/dev/data-engineering" ]]; then
             cd "$HOME/dev/data-engineering"
