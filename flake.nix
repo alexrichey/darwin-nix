@@ -43,6 +43,7 @@
         onActivation.cleanup = "uninstall"; # Remove formulae not listed here
         brews = [
           "azure-cli"
+          "beads"
         ];
         # You can also add casks here if needed:
         # casks = [
@@ -82,6 +83,7 @@
         emacs
       	gdal
         git
+        github-copilot-cli
         graphviz
         jq
         minio-client
@@ -126,6 +128,13 @@
           if [[ -f "/opt/homebrew/bin/brew" ]]; then
             eval "$(/opt/homebrew/bin/brew shellenv)"
           fi
+          
+          # Set neovim as default editor
+          export EDITOR="nvim"
+          export VISUAL="nvim"
+          
+          # Set beads directory
+          export BD_DB="$HOME/dev/.beads"
           
           # Auto-cd to data-engineering if it exists and we're in home directory
           if [[ $PWD == $HOME ]] && [[ -d "$HOME/dev/data-engineering" ]]; then
@@ -179,6 +188,8 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.users.alexrichey = homeConfiguration;
+          # Allow unfree packages
+          nixpkgs.config.allowUnfree = true;
         }
       ];
     };
@@ -186,7 +197,13 @@
     # Expose home configuration for standalone use if needed
     homeConfigurations.alexrichey = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-      modules = [ homeConfiguration ];
+      modules = [ 
+        homeConfiguration 
+        {
+          # Allow unfree packages for home-manager
+          nixpkgs.config.allowUnfree = true;
+        }
+      ];
     };
   };
 }
